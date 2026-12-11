@@ -5,183 +5,122 @@ app_file: demo_app.py
 pinned: false
 ---
 
-<p align="center">
-  <img src="demo_assets/wood-00-color/original.png" width="200" alt="wood color defect">
-  <img src="demo_assets/grid-00-bent/original.png" width="200" alt="grid bent defect">
-  <img src="demo_assets/transistor-00-bent_lead/original.png" width="200" alt="transistor bent lead">
-</p>
+<div align="center">
 
-<h1 align="center">AdaptCLIP Explainable Defect Inspector</h1>
+# AdaptCLIP Explainable Defect Inspector
 
-<p align="center">
-  <b>Zero/few-shot industrial anomaly detection with pixel-level heatmaps, SHAP attribution & natural-language explanations</b>
-</p>
+**Industrial defect detection that shows where the defect is, why the model flagged it, and says so in one plain sentence. Zero-shot, no labelled defects needed.**
 
-<p align="center">
-  <a href="https://huggingface.co/spaces/AkifJK/xAI_Defect">
-    <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Demo-blue?style=for-the-badge" alt="Hugging Face Demo">
-  </a>
-  <img src="https://img.shields.io/badge/python-3.10+-blue?style=for-the-badge&logo=python" alt="Python">
-  <img src="https://img.shields.io/badge/framework-Gradio-orange?style=for-the-badge" alt="Gradio">
-  <img src="https://img.shields.io/badge/backbone-ViT--L%2F14-green?style=for-the-badge" alt="ViT-L/14">
-  <img src="https://img.shields.io/badge/MVTec_AD-15_categories-red?style=for-the-badge" alt="MVTec AD">
-</p>
+[![Live demo](https://img.shields.io/badge/%F0%9F%A4%97%20Live%20demo-Hugging%20Face%20Space-FFD21E?style=for-the-badge)](https://huggingface.co/spaces/AkifJK/xAI_Defect)
+![Python](https://img.shields.io/badge/python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-OpenCLIP%20ViT--L%2F14-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![MVTec AD](https://img.shields.io/badge/MVTec_AD-15_categories-red?style=for-the-badge)
 
----
+| Input | Grad-CAM: where | SHAP: which patches |
+|:---:|:---:|:---:|
+| <img src="demo_assets/grid-00-bent/original.png" width="230" alt="metal grid with a bent wire"> | <img src="demo_assets/grid-00-bent/heatmap.png" width="230" alt="Grad-CAM heatmap"> | <img src="demo_assets/grid-00-bent/shap.png" width="230" alt="SHAP patch attribution"> |
 
-## 🚀 Live Demo
+*"High evidence (score 0.82) for bent in the grid: SHAP highlights the upper-right and Grad-CAM peaks in the upper-left, consistent with assembly alignment or handling variation."*
 
-**[→ Launch the interactive demo on Hugging Face Spaces](https://huggingface.co/spaces/AkifJK/xAI_Defect)**
+</div>
 
-Browse inspection results across **Wood**, **Grid**, and **Transistor** categories. Each sample shows:
+## At a glance
 
-| Original | Heatmap (Grad-CAM) | SHAP Attribution |
-|---|---|---|
-| ![](demo_assets/wood-01-combined/original.png) | ![](demo_assets/wood-01-combined/heatmap.png) | ![](demo_assets/wood-01-combined/shap.png) |
-| ![](demo_assets/grid-01-broken/original.png) | ![](demo_assets/grid-01-broken/heatmap.png) | ![](demo_assets/grid-01-broken/shap.png) |
-| ![](demo_assets/transistor-01-cut_lead/original.png) | ![](demo_assets/transistor-01-cut_lead/heatmap.png) | ![](demo_assets/transistor-01-cut_lead/shap.png) |
-
-> The Space runs a lightweight Gradio app with precomputed artifacts — no GPU, no model downloads at startup.
-
----
-
-## 🎯 What Makes This Different
-
-| Conventional detectors | This system |
+| | |
 |---|---|
-| Binary pass/fail score | **Pixel-level heatmap** showing *where* the defect is |
-| Opaque black-box decision | **SHAP attribution** showing *which patches* drove the score |
-| No explanation | **Natural-language sentence** describing defect type, location & cause (powered by LLM) |
-| Requires hundreds of labelled defects | **Zero/few-shot** — works with 0–4 normal reference images |
+| **Task** | Flag defective products in images and explain the verdict to a quality inspector with no ML background |
+| **Accuracy (MVTec AD, 0-shot)** | **84.3% image-level AUROC**, **85.7% pixel-level accuracy** |
+| **Model** | Frozen OpenCLIP ViT-L/14 plus three lightweight AdaptCLIP adapters; no CLIP weight is updated |
+| **Explanations** | Grad-CAM heatmap, SHAP patch attribution, and a one-sentence natural-language summary |
+| **Data needed** | 0 labelled defects; evaluated in 0-, 1- and 4-shot modes (0 to 4 normal reference images) |
+| **Demo** | Free Hugging Face Space on CPU: pre-computed results, no GPU and no model download at start-up |
 
-> *"A quality inspector with no ML knowledge can look at the system output — heatmap overlay + one sentence — and immediately understand what is wrong and where."*
+> The Space may be asleep after a period of inactivity. The first visit takes a few seconds to wake it.
 
----
+## See it work
 
-## 🏗 Pipeline
+Open the **[live demo](https://huggingface.co/spaces/AkifJK/xAI_Defect)** to browse wood, metal-grid and transistor samples, each with the three views above plus a plain-English sentence.
 
-The system processes each image through **7 sequential stages**:
+<details>
+<summary><b>More examples</b></summary>
+
+| Sample | Input | Grad-CAM | SHAP |
+|---|:---:|:---:|:---:|
+| Wood, color defect | <img src="demo_assets/wood-00-color/original.png" width="170"> | <img src="demo_assets/wood-00-color/heatmap.png" width="170"> | <img src="demo_assets/wood-00-color/shap.png" width="170"> |
+| Transistor, bent lead | <img src="demo_assets/transistor-00-bent_lead/original.png" width="170"> | <img src="demo_assets/transistor-00-bent_lead/heatmap.png" width="170"> | <img src="demo_assets/transistor-00-bent_lead/shap.png" width="170"> |
+| Grid, broken | <img src="demo_assets/grid-01-broken/original.png" width="170"> | <img src="demo_assets/grid-01-broken/heatmap.png" width="170"> | <img src="demo_assets/grid-01-broken/shap.png" width="170"> |
+| Wood, normal (score 0.35, below the 0.40 threshold) | <img src="demo_assets/wood-02-good/original.png" width="170"> | <img src="demo_assets/wood-02-good/heatmap.png" width="170"> | <img src="demo_assets/wood-02-good/shap.png" width="170"> |
+
+</details>
+
+## How it works
 
 ```mermaid
-flowchart TD
-    A["1. Ingest<br/>FastAPI / Gradio"] --> B["2. Encode<br/>OpenCLIP ViT-L/14"]
-    B --> C["3. Adapt<br/>AdaptCLIP adapters"]
-    C --> D["4. Score<br/>Comparative learning"]
-    D --> E["5. Localise<br/>Grad-CAM on ViT"]
-    E --> F["6. Attribute<br/>SHAP partition explainer"]
-    F --> G["7. Explain<br/>LLM (Mistral-7B / Claude)"]
-    
-    A -.->|Input| A1["Image + class label"]
-    B -.->|Output| B1["Feature tensor [1, 768]"]
-    C -.->|Output| C1["Adapted feature embedding"]
-    D -.->|Output| D1["Pixel-level anomaly score map"]
-    E -.->|Output| E1["Saliency heatmap overlay"]
-    F -.->|Output| F1["Per-patch contribution scores"]
-    G -.->|Output| G1["One-sentence plain-English explanation"]
-    
-    style A fill:#1a1a2e,color:#fff,stroke:#16213e
-    style B fill:#16213e,color:#fff,stroke:#0f3460
-    style C fill:#0f3460,color:#fff,stroke:#533483
-    style D fill:#533483,color:#fff,stroke:#e94560
-    style E fill:#e94560,color:#fff,stroke:#1a1a2e
-    style F fill:#c23152,color:#fff,stroke:#1a1a2e
-    style G fill:#a02040,color:#fff,stroke:#1a1a2e
+flowchart LR
+    A["Image + class"] --> B["OpenCLIP ViT-L/14<br/>(frozen)"]
+    B --> C["AdaptCLIP adapters<br/>visual · textual · prompt-query"]
+    C --> D["Anomaly score<br/>+ pixel score map"]
+    D --> E["Grad-CAM<br/>where"]
+    D --> F["SHAP<br/>which patches"]
+    E --> G["Short explanation<br/>(LLM)"]
+    F --> G
 ```
 
-**AdaptCLIP** ([arXiv 2505.09926](https://arxiv.org/abs/2505.09926)) adds three lightweight adapters to a frozen CLIP backbone — none of the original CLIP weights are updated:
+[AdaptCLIP](https://arxiv.org/abs/2505.09926) adds three small adapters to a frozen CLIP backbone:
 
 | Adapter | Role |
 |---|---|
-| **Visual adapter** | Maps patch features into anomaly-aware space via a 2-layer MLP |
-| **Textual adapter** | Learns domain-optimal prompts describing normality / abnormality per category |
-| **Prompt-query adapter** | Compares query embedding against normal reference memory bank |
+| Visual adapter | Maps patch features into an anomaly-aware space (2-layer MLP) |
+| Textual adapter | Learns prompts that describe normal and abnormal states per category |
+| Prompt-query adapter | Compares a query against a memory bank of normal reference patches |
 
-Two complementary XAI methods run at inference:
+Two explainability methods run on top: **Grad-CAM** ([captum](https://captum.ai/)) on the last ViT self-attention layer for a per-pixel saliency map, and **SHAP** ([shap](https://shap.readthedocs.io/)) over image patches to measure which regions drove the score. The top-5 SHAP patches, the anomaly score and the product class go into a structured prompt, and a small instruct LLM (default Qwen2.5-0.5B-Instruct; Mistral-7B with 4-bit loading is optional) writes one sentence. The hosted Space shows pre-computed outputs whose sentences come from a deterministic template, so it needs no LLM at run time.
 
-- **Grad-CAM** — targets the final ViT-L/14 self-attention layer. Gradients of the anomaly score are used to weight spatial feature maps, producing a per-pixel saliency overlay ([captum](https://captum.ai/)).
-- **SHAP** — treats the image as a grid of superpixels, measures marginal contribution of each patch by systematic masking and re-scoring ([shap](https://shap.readthedocs.io/)).
+## Evaluation
 
-The top-5 SHAP patches + anomaly score + product class are formatted into a structured LLM prompt, producing sentences like:
+Benchmark: [MVTec AD](https://www.kaggle.com/datasets/ipythonx/mvtec-ad), 5,354 images, 15 categories (10 object, 5 texture).
 
-> *"A surface scratch is visible on the lower-right quadrant of the metal nut, likely caused by abrasion during assembly."*
-
----
-
-## 🧪 Example Results
-
-### Wood — Color defect
-| Input | Heatmap | SHAP |
-|---|---|---|
-| ![](demo_assets/wood-00-color/original.png) | ![](demo_assets/wood-00-color/heatmap.png) | ![](demo_assets/wood-00-color/shap.png) |
-
-### Grid — Bent wire
-| Input | Heatmap | SHAP |
-|---|---|---|
-| ![](demo_assets/grid-00-bent/original.png) | ![](demo_assets/grid-00-bent/heatmap.png) | ![](demo_assets/grid-00-bent/shap.png) |
-
-### Transistor — Bent lead
-| Input | Heatmap | SHAP |
-|---|---|---|
-| ![](demo_assets/transistor-00-bent_lead/original.png) | ![](demo_assets/transistor-00-bent_lead/heatmap.png) | ![](demo_assets/transistor-00-bent_lead/shap.png) |
-
-### Normal samples (no defect)
-| Wood | Grid | Transistor |
-|---|---|---|
-| ![](demo_assets/wood-02-good/original.png) | ![](demo_assets/grid-02-good/original.png) | ![](demo_assets/transistor-02-good/original.png) |
-
----
-
-## 📊 Evaluation
-
-**Benchmark:** MVTec AD — 5,354 images, 15 categories (10 object + 5 texture), 60+ defect types.
-
-| Metric | Target |
+| Metric | Result |
 |---|---|
-| Image-level AUROC (4-shot) | ≥ 85% |
-| Pixel-level AUROC | Reported per category |
-| AU-PRO (FPR threshold 0.3) | Standard MVTec segmentation metric |
-| Inference latency (CPU) | ≤ 3s per 256x256 image |
-| Grad-CAM defect overlap | ≥ 60% with ground-truth mask |
-| SHAP top-5 patch overlap | ≥ 50% with defect mask |
+| Image-level AUROC, 0-shot | **84.3%** (design target 85%) |
+| Pixel-level accuracy, 0-shot | **85.7%** |
 
----
+Design targets not yet reported: CPU latency of 3 s or less per 256x256 image, Grad-CAM overlap of at least 60% with the ground-truth mask, SHAP top-5 patch overlap of at least 50%. Evaluation code is in `src/eval/` (`zero_shot.py`, `full_evaluation.py` for 0/1/4-shot AUROC, pixel AUROC and AU-PRO per category).
 
-## 🛠 Local Demo
+**Limitations.** Image-level AUROC is just under the 85% target. The bundled demo covers three categories (wood, grid, transistor) and its samples were pre-computed with 32 reference images, so it illustrates the outputs rather than the 0-shot setting. The explanation sentence describes where the evidence is; it does not prove a root cause.
+
+## Run it
 
 ```bash
+# Demo app (CPU, pre-computed artifacts)
 pip install -r requirements.txt
 python demo_app.py
 ```
 
----
-
-## 📦 Export Real Artifacts
-
 ```bash
+# Rebuild the artifacts from MVTec AD (needs the dataset and a GPU, e.g. Colab)
 pip install -r requirements-colab.txt
 python scripts/export_demo_bundle.py \
   --data_dir /path/to/mvtec_anomaly_detection \
-  --output_dir /path/to/xAI_Defects \
-  --categories bottle,cable,tile \
-  --max_anomalous 2 \
-  --max_normal 1
+  --output_dir . --categories bottle,cable,tile --max_anomalous 2 --max_normal 1
 ```
 
-Writes `demo_manifest.json` + per-sample PNGs (`original.png`, `heatmap.png`, `shap.png`) to `demo_assets/`.
+The FastAPI service in `src/api/main.py` exposes `GET /health`, `GET /categories` and `POST /inspect` (image + category in, score, heatmap, SHAP map and explanation out).
 
----
+```
+src/model/   OpenCLIP backbone, AdaptCLIP adapters, memory bank, score maps
+src/xai/     Grad-CAM, SHAP patch explainer, LLM explainer
+src/eval/    zero-shot and full MVTec evaluation, prompt tuning, unit tests
+src/api/     FastAPI service
+demo_app.py  Gradio app for the Space (precomputed, no torch import)
+```
 
-## 📚 Dataset
+## Data and references
 
-[MVTec AD on Kaggle](https://www.kaggle.com/datasets/ipythonx/mvtec-ad) — CC BY-NC-SA 4.0. The public repo contains only a small demo artifact bundle, not the full dataset.
+MVTec AD is licensed CC BY-NC-SA 4.0; this repository ships only a small set of demo artifacts, not the dataset.
 
----
-
-## 🔬 References
-
-1. **AdaptCLIP** — Gao et al. *Adapting CLIP for Universal Visual Anomaly Detection*. [arXiv 2505.09926](https://arxiv.org/abs/2505.09926) (May 2025)
-2. **AnomalyCLIP** — Zhou et al. *Object-agnostic Prompt Learning for Zero-shot Anomaly Detection*. ICLR 2024
-3. **Grad-CAM** — Selvaraju et al. *Visual Explanations from Deep Networks via Gradient-based Localization*. ICCV 2017
-4. **SHAP** — Lundberg & Lee. *A Unified Approach to Interpreting Model Predictions*. NeurIPS 2017
-5. **MVTec AD** — Bergmann et al. *A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection*. CVPR 2019
-
+1. Gao et al., *Adapting CLIP for Universal Visual Anomaly Detection*, [arXiv 2505.09926](https://arxiv.org/abs/2505.09926), 2025
+2. Zhou et al., *AnomalyCLIP: Object-agnostic Prompt Learning for Zero-shot Anomaly Detection*, ICLR 2024
+3. Selvaraju et al., *Grad-CAM*, ICCV 2017
+4. Lundberg and Lee, *A Unified Approach to Interpreting Model Predictions*, NeurIPS 2017
+5. Bergmann et al., *MVTec AD*, CVPR 2019
